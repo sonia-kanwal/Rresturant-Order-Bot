@@ -1,0 +1,175 @@
+{
+  "name": "restaurant bot",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -352,
+        80
+      ],
+      "id": "458c540c-a1b2-4526-8a4b-6f46ecba977f",
+      "name": "Google Gemini Chat Model",
+      
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -176
+      ],
+      "id": "13eeb1f1-ac74-4b56-a029-fa9d84a9b9ce",
+      "name": "WhatsApp Trigger",
+      "webhookId": "YOUR_WEBHOOK_ID"
+      
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOGGLE_SHEET_URL"
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet2",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        64
+      ],
+      "id": "2b99d76a-7b6c-4734-8a9a-361d6fa1f930",
+      "name": "menue reader",
+     
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a restaurant ordering assistant.\n\nYour job:\n1. Greet customers\n2. Ask what they want to order\n3. Collect:\n   - customer name\n   - phone number\n   - food items\n   - quantity\n   - address\n4. Confirm the order\n\nIf information is missing, ask follow-up questions" 
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -160,
+        -192
+      ],
+      "id": "de6c7a17-b11a-4f82-9be1-daa224136a13",
+      "name": "Resturant AI"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        80
+      ],
+      "id": "1dbc7440-36ff-41f1-99f6-92a41ecb1ec4",
+      "name": "Customer Memory"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_PHONE_NUMBER_ID"
+        "recipientPhoneNumber": "YOUR_TEST_PHONE_NUMBER"
+        "textBody": "=Order confirmed Hi {{$json.name}}, Thank you for your ORDER! Your order number is {{$json.order_id}}. Estimated delivery: {{$json.delivery_date}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        -176
+      ],
+      "id": "81046161-e77d-4abe-a98a-d852d900d6c2",
+      "name": "Send message",
+      "webhookId":YOUR_WEBHOOK_ID
+      
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Resturant AI",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "menue reader": {
+      "ai_tool": [
+        [
+          {
+            "node": "Resturant AI",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Resturant AI",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resturant AI": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Resturant AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "63724820-651e-459a-baba-5c77c0815928",
+ 
+  "id": "rgsajXdJZfmJ1oSa",
+  "tags": []
+}
